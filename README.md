@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="build/appicon.png" alt="WinFTP Icon" width="88" height="88" />
+
 # WinFTP
 
 **A Modern, Portable Windows Client for FTP, FTPS, SFTP & Interactive SSH**
