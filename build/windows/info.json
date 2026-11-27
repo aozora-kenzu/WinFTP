@@ -1,0 +1,15 @@
+{
+  "fixed": {
+    "file_version": "1.0.0.0"
+  },
+  "info": {
+    "0000": {
+      "ProductVersion": "1.0.0.0",
+      "CompanyName": "AKZ Team",
+      "FileDescription": "WinFTP - Portable FTP, FTPS, SFTP & SSH Client",
+      "LegalCopyright": "Copyright © 2026 AKZ Team",
+      "ProductName": "WinFTP",
+      "Comments": "Portable Modern FTP, FTPS, SFTP & SSH Client"
+    }
+  }
+}

@@ -1,0 +1,144 @@
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+@import "tailwindcss";
+
+:root,
+[data-theme="light"] {
+  --bg-canvas: #faf9f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f1ec;
+  --bg-hover: #eae7e0;
+  --bg-active: #e2e8f5;
+  --border-subtle: #e5e2dc;
+  --border-strong: #d4d0c8;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --accent: #084ccf;
+  --accent-hover: #063eb0;
+  --accent-subtle: rgba(8, 76, 207, 0.1);
+  --success: #16a34a;
+  --success-subtle: rgba(22, 163, 74, 0.12);
+  --warning: #d97706;
+  --warning-subtle: rgba(217, 119, 6, 0.12);
+  --danger: #dc2626;
+  --danger-subtle: rgba(220, 38, 38, 0.11);
+  --grid-dot: rgba(24, 24, 27, 0.08);
+  --shadow-modal: 0 20px 50px -12px rgba(24, 24, 27, 0.22);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #111318;
+  --bg-surface: #161920;
+  --bg-subtle: #1d212a;
+  --bg-hover: #242934;
+  --bg-active: rgba(75, 139, 255, 0.16);
+  --border-subtle: #262b36;
+  --border-strong: #363d4d;
+  --text-primary: #eceef2;
+  --text-secondary: #a1a8b8;
+  --text-muted: #6c7385;
+  --accent: #4b8bff;
+  --accent-hover: #649cff;
+  --accent-subtle: rgba(75, 139, 255, 0.14);
+  --success: #22c55e;
+  --success-subtle: rgba(34, 197, 94, 0.14);
+  --warning: #f59e0b;
+  --warning-subtle: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-subtle: rgba(239, 68, 68, 0.14);
+  --grid-dot: rgba(236, 238, 242, 0.08);
+  --shadow-modal: 0 24px 60px -12px rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.font-mono-code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.drag-region {
+  --wails-draggable: drag;
+}
+
+.no-drag {
+  --wails-draggable: no-drag;
+}
+
+.bg-tech-grid {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Hairline custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Focus outline */
+input:focus,
+select:focus,
+textarea:focus,
+button:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Active drop target highlight (external Explorer or internal drag) */
+.wails-drop-target-active,
+.drop-active {
+  box-shadow: inset 0 0 0 2px var(--accent) !important;
+  background-color: var(--accent-subtle) !important;
+}
+
+.drop-overlay {
+  display: none;
+}
+
+.wails-drop-target-active .drop-overlay,
+.drop-active .drop-overlay {
+  display: flex;
+}

@@ -1,0 +1,23 @@
+# Binaries & build artifacts
+build/bin/
+build/release*/
+*.exe
+*.zip
+*.bak
+*.new
+*.tmp
+*.part
+
+# Frontend dependencies & bundle (note: placeholder dist is built during wails build)
+frontend/node_modules/
+frontend/dist/
+
+# Portable user data & secrets
+WinFTP.data/
+*.enc
+known_hosts.json
+settings.json
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
