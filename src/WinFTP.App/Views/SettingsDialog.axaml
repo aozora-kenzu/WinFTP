@@ -1,0 +1,180 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        xmlns:models="using:WinFTP.Models"
+        x:Class="WinFTP.Views.SettingsDialog"
+        Width="660"
+        Height="530"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="WinFTP Settings">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <Grid RowDefinitions="Auto,*,Auto">
+      <!-- Header modal frameless -->
+      <Border Grid.Row="0" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,9" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" NameIcon="server" Size="16" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="WinFTP Settings &amp; Portable Security" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnCloseClick" ToolTip.Tip="Close">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- TabControl 4 Bagian -->
+      <TabControl Grid.Row="1" x:Name="SettingsTabs" Padding="14,8">
+        <!-- TAB 1: GENERAL & TRANSFERS -->
+        <TabItem Header="General &amp; Transfers">
+          <ScrollViewer Padding="4,8">
+            <StackPanel Spacing="12">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="4">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Default Pane Layout" Classes="section-title" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="Max Concurrent Transfers (1 - 8)" Classes="section-title" />
+                <ComboBox Grid.Row="1" Grid.Column="0" x:Name="LayoutBox" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="Dual-Pane (Local | Remote)" Tag="dual" />
+                  <ComboBoxItem Content="Remote-Only" Tag="remote" />
+                </ComboBox>
+                <TextBox Grid.Row="1" Grid.Column="1" x:Name="MaxConcurrentBox" />
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="4">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Default File Conflict Policy" Classes="section-title" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="Keep-Alive Interval (sec, 0 = off)" Classes="section-title" />
+                <ComboBox Grid.Row="1" Grid.Column="0" x:Name="ConflictPolicyBox" HorizontalAlignment="Stretch">
+                  <ComboBoxItem Content="Ask Every Time" Tag="ask" />
+                  <ComboBoxItem Content="Overwrite if Newer" Tag="overwrite_newer" />
+                  <ComboBoxItem Content="Always Overwrite" Tag="overwrite" />
+                  <ComboBoxItem Content="Always Skip" Tag="skip" />
+                </ComboBox>
+                <TextBox Grid.Row="1" Grid.Column="1" x:Name="KeepAliveBox" />
+              </Grid>
+
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="12" RowDefinitions="Auto,Auto" RowSpacing="4">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Quick Editor Tab Size (2 - 8)" Classes="section-title" />
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="Portable Data Directory" Classes="section-title" />
+                <TextBox Grid.Row="1" Grid.Column="0" x:Name="EditorTabSizeBox" />
+                <TextBox Grid.Row="1" Grid.Column="1" x:Name="DataDirReadOnlyBox" IsReadOnly="True" Foreground="{StaticResource GhAccentBlue}" />
+              </Grid>
+
+              <StackPanel Spacing="8" Margin="0,4,0,0">
+                <CheckBox x:Name="ShowHiddenCheck" Content="Show hidden files &amp; dotfiles in Local and Remote panels" />
+                <CheckBox x:Name="ConfirmDeleteCheck" Content="Confirm before permanently deleting files or folders" />
+                <CheckBox x:Name="EditorWrapCheck" Content="Enable word wrap in Quick Editor by default" />
+                <CheckBox x:Name="AutoUpdateCheck" Content="Automatically check GitHub Releases for updates on startup" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <!-- TAB 2: PORTABLE VAULT -->
+        <TabItem Header="Portable Vault">
+          <StackPanel Spacing="12" Margin="4,8">
+            <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="5" Padding="12">
+              <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <ctrl:HugeIcon NameIcon="lock" Size="14" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+                  <TextBlock Text="Vault Encryption Status" FontWeight="SemiBold" />
+                </StackPanel>
+                <TextBlock x:Name="VaultModeText" Classes="muted" FontSize="11.5" />
+                <TextBlock x:Name="VaultPathText" Classes="dim" FontSize="11" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="VaultLockedNotice"
+                       IsVisible="False"
+                       Text="Unlock the vault first before modifying Master Password settings."
+                       Foreground="{StaticResource GhAccentOrange}" />
+
+            <!-- Panel saat Master Password belum aktif -->
+            <StackPanel x:Name="EnableMasterPanel" Spacing="8" IsVisible="False">
+              <TextBlock Text="Set Optional Portable Master Password" FontWeight="SemiBold" />
+              <TextBlock Text="Wraps the AES-256-GCM vault key with PBKDF2-SHA256 so your ./data/ folder stays protected even when copied to another PC or USB drive." Classes="muted" TextWrapping="Wrap" FontSize="11.5" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox Grid.Column="0" x:Name="SetMasterPasswordBox" PasswordChar="•" PlaceholderText="New Master Password" />
+                <Button Grid.Column="1" Classes="primary" Content="Enable Master Password" Click="OnEnableMasterClick" />
+              </Grid>
+            </StackPanel>
+
+            <!-- Panel saat Master Password sudah aktif -->
+            <StackPanel x:Name="ManageMasterPanel" Spacing="8" IsVisible="False">
+              <TextBlock Text="Change or Remove Master Password" FontWeight="SemiBold" />
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <TextBox Grid.Column="0" x:Name="OldMasterPasswordBox" PasswordChar="•" PlaceholderText="Current Master Password" />
+                <TextBox Grid.Column="1" x:Name="NewMasterPasswordBox" PasswordChar="•" PlaceholderText="New Master Password (for change)" />
+              </Grid>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="primary" Content="Update Password" Click="OnChangeMasterClick" />
+                <Button Classes="danger" Content="Remove Master Password" Click="OnRemoveMasterClick" />
+              </StackPanel>
+            </StackPanel>
+
+            <TextBlock x:Name="SecurityFeedbackText" FontSize="11.5" TextWrapping="Wrap" IsVisible="False" />
+          </StackPanel>
+        </TabItem>
+
+        <!-- TAB 3: KNOWN HOSTS (TOFU) -->
+        <TabItem x:Name="KnownHostsTab" Header="Known Hosts">
+          <Grid RowDefinitions="Auto,*" Margin="4,8" RowSpacing="8">
+            <TextBlock Grid.Row="0" Text="Trusted SSH / SFTP server host key fingerprints (SHA-256 TOFU) stored in data/known_hosts.json:" Classes="muted" FontSize="11.5" />
+            <ListBox Grid.Row="1" x:Name="KnownHostsListBox" Background="{StaticResource GhBgDeep}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:KnownHostEntry">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="2,3">
+                    <StackPanel Grid.Column="0" Spacing="2">
+                      <TextBlock Text="{Binding HostPort}" FontWeight="SemiBold" />
+                      <TextBlock FontSize="11" Classes="dim" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding KeyType}" />
+                        <Run Text=" • " />
+                        <Run Text="{Binding Fingerprint}" />
+                      </TextBlock>
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="danger" Padding="8,3" FontSize="11" Tag="{Binding HostPort}" Click="OnRemoveKnownHostClick" Content="Forget" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </TabItem>
+
+        <!-- TAB 4: BACKUP & PORTABILITY -->
+        <TabItem Header="Import / Export">
+          <StackPanel Spacing="12" Margin="4,8">
+            <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="5" Padding="12">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Export Server Profiles (Portable JSON)" FontWeight="SemiBold" />
+                <TextBlock Text="Creates a portable JSON backup file inside ./data/exports/ (or custom path) to migrate server profiles." Classes="muted" TextWrapping="Wrap" FontSize="11.5" />
+                <CheckBox x:Name="ExportSecretsCheck" IsChecked="True" Content="Include decrypted passwords &amp; key passphrases in export file" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="primary" Content="Export Sites JSON" Click="OnExportSitesClick" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="5" Padding="12">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Import Server Profiles (JSON)" FontWeight="SemiBold" />
+                <TextBlock Text="Paste exported WinFTP JSON content below or load from ./data/exports/winftp-sites.json to merge profiles into your vault." Classes="muted" TextWrapping="Wrap" FontSize="11.5" />
+                <TextBox x:Name="ImportJsonBox" Height="110" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" PlaceholderText="Paste WinFTP sites JSON here, or leave blank to import ./data/exports/winftp-sites.json..." />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Content="Import Profiles" Click="OnImportSitesClick" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <TextBlock x:Name="BackupFeedbackText" FontSize="11.5" TextWrapping="Wrap" IsVisible="False" />
+          </StackPanel>
+        </TabItem>
+      </TabControl>
+
+      <!-- Footer -->
+      <Border Grid.Row="2" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,1,0,0" Padding="14,9">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="Close" Width="88" Click="OnCloseClick" />
+          <Button Classes="primary" Content="Save Settings" Width="120" Click="OnSaveGeneralClick" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

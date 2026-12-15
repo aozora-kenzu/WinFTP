@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.VaultUnlockDialog"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="Unlock Portable Vault">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <StackPanel>
+      <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,9" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" NameIcon="lock" Size="16" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="Unlock Portable Vault" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnLaterClick" ToolTip.Tip="Close">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="18,14,18,18" Spacing="12">
+        <TextBlock Text="Enter your Master Password to decrypt saved server profiles and credentials." Classes="muted" TextWrapping="Wrap" />
+
+        <TextBox x:Name="PasswordBox" PasswordChar="•" PlaceholderText="Master Password" KeyDown="OnPasswordKeyDown" />
+
+        <TextBlock x:Name="ErrorLabel" Foreground="{StaticResource GhAccentRed}" FontSize="11.5" IsVisible="False" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+          <Button Content="Later" Width="80" Click="OnLaterClick" />
+          <Button Classes="primary" Content="Unlock" Width="96" IsDefault="True" Click="OnUnlockClick" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

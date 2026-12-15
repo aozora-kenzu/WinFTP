@@ -1,0 +1,37 @@
+# .NET build & publish artifacts
+bin/
+obj/
+dist/
+publish/
+artifacts/
+*.nupkg
+*.snupkg
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+*.cache
+*.log
+
+# Portable runtime user data & secrets (NEVER commit)
+data/
+*.db
+*.sqlite
+*.sqlite3
+.env
+.env.*
+settings.json
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Agent, review & release scratch files
+PLAN.md
+REVIEW.md
+CODE_REVIEW.md
+RELEASE_NOTES.md

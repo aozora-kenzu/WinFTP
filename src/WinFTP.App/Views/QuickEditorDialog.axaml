@@ -1,0 +1,94 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.QuickEditorDialog"
+        Width="860"
+        Height="620"
+        MinWidth="640"
+        MinHeight="440"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="Quick Editor">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+      <!-- Header modal frameless -->
+      <Border Grid.Row="0" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="12,8" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <ctrl:HugeIcon NameIcon="file-code" Size="15" StrokeHex="#3fb950" VerticalAlignment="Center" />
+            <Border x:Name="ModeBadge" Background="#2458a6ff" BorderBrush="{StaticResource GhAccentBlue}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+              <TextBlock x:Name="ModeLabel" Text="REMOTE" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GhAccentBlue}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+            </Border>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock x:Name="PathLabel" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <Border x:Name="DirtyBadge" IsVisible="False" Background="#24d29922" BorderBrush="{StaticResource GhAccentOrange}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+              <TextBlock Text="UNSAVED" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GhAccentOrange}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+            </Border>
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button x:Name="WrapButton" Content="Wrap: ON" Padding="8,3" FontSize="11" Click="OnToggleWrapClick" />
+            <Button x:Name="SaveButton" Classes="primary" Padding="10,3" FontSize="11.5" Click="OnSaveClick">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <ctrl:HugeIcon NameIcon="device-floppy" Size="13" StrokeHex="#e6edf3" />
+                <TextBlock x:Name="SaveButtonLabel" Text="Save &amp; Upload" />
+              </StackPanel>
+            </Button>
+            <Button Classes="win-close" Width="26" Height="24" Click="OnCloseClick" ToolTip.Tip="Close (Esc)">
+              <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Banner konfirmasi jika ada perubahan belum disimpan -->
+      <Border Grid.Row="1" x:Name="DiscardBanner" IsVisible="False" Background="#24d29922" BorderBrush="{StaticResource GhAccentOrange}" BorderThickness="0,0,0,1" Padding="12,7">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" Text="You have unsaved changes. Discard and close?" Foreground="{StaticResource GhAccentOrange}" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+            <Button Content="Keep Editing" Padding="8,2" FontSize="11" Click="OnKeepEditingClick" />
+            <Button Classes="danger" Content="Discard" Padding="8,2" FontSize="11" Click="OnConfirmDiscardClick" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Area Editor dengan Nomor Baris -->
+      <Grid Grid.Row="2" ColumnDefinitions="52,*" Background="{StaticResource GhBgPrimary}">
+        <Border Grid.Column="0" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,1,0" Padding="4,8,8,8">
+          <ScrollViewer x:Name="LineNumberScroller" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden">
+            <TextBlock x:Name="LineNumbersText" Text="1" Classes="dim" FontSize="12" TextAlignment="Right" LineHeight="19" />
+          </ScrollViewer>
+        </Border>
+
+        <TextBox Grid.Column="1"
+                 x:Name="EditorBox"
+                 AcceptsReturn="True"
+                 AcceptsTab="True"
+                 TextWrapping="Wrap"
+                 Background="{StaticResource GhBgPrimary}"
+                 Foreground="{StaticResource GhTextPrimary}"
+                 BorderThickness="0"
+                 CornerRadius="0"
+                 Padding="10,8"
+                 FontSize="12"
+                 LineHeight="19"
+                 VerticalContentAlignment="Top"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 TextChanged="OnEditorTextChanged"
+                 KeyDown="OnEditorKeyDown" />
+      </Grid>
+
+      <!-- Status Bar Editor -->
+      <Border Grid.Row="3" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,1,0,0" Padding="12,5">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" x:Name="StatsLabel" Classes="dim" FontSize="11" />
+          <TextBlock Grid.Column="1" x:Name="ShortcutHintLabel" Text="Ctrl+S: Save &amp; Auto-Upload • Esc: Close" Classes="dim" FontSize="11" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

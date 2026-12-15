@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.ChmodDialog"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="Permissions (CHMOD)">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <StackPanel>
+      <!-- Header modal frameless -->
+      <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,9" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" NameIcon="shield-lock" Size="16" StrokeHex="#bc8cff" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="Permissions (CHMOD)" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnCancelClick" ToolTip.Tip="Close">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="18,14,18,18" Spacing="12">
+        <TextBlock x:Name="PathLabel" Classes="muted" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+
+        <!-- Matriks Checkbox Owner / Group / Public -->
+        <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="5" Padding="10,8">
+          <Grid ColumnDefinitions="100,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="SCOPE" Classes="section-title" />
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="READ (4)" Classes="section-title" HorizontalAlignment="Center" />
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="WRITE (2)" Classes="section-title" HorizontalAlignment="Center" />
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="EXEC (1)" Classes="section-title" HorizontalAlignment="Center" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Owner" VerticalAlignment="Center" />
+            <CheckBox Grid.Row="1" Grid.Column="1" x:Name="OwnerReadCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+            <CheckBox Grid.Row="1" Grid.Column="2" x:Name="OwnerWriteCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+            <CheckBox Grid.Row="1" Grid.Column="3" x:Name="OwnerExecCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Group" VerticalAlignment="Center" />
+            <CheckBox Grid.Row="2" Grid.Column="1" x:Name="GroupReadCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+            <CheckBox Grid.Row="2" Grid.Column="2" x:Name="GroupWriteCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+            <CheckBox Grid.Row="2" Grid.Column="3" x:Name="GroupExecCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Public" VerticalAlignment="Center" />
+            <CheckBox Grid.Row="3" Grid.Column="1" x:Name="OtherReadCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+            <CheckBox Grid.Row="3" Grid.Column="2" x:Name="OtherWriteCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+            <CheckBox Grid.Row="3" Grid.Column="3" x:Name="OtherExecCheck" HorizontalAlignment="Center" IsCheckedChanged="OnBitChanged" />
+          </Grid>
+        </Border>
+
+        <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+          <TextBlock Grid.Column="0" Text="Octal Value (000 - 777):" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" x:Name="OctalBox" HorizontalContentAlignment="Center" TextChanged="OnOctalTextChanged" />
+        </Grid>
+
+        <CheckBox x:Name="RecursiveCheck" Content="Apply recursively to subdirectories and files" IsVisible="False" />
+
+        <TextBlock x:Name="ErrorLabel" Foreground="{StaticResource GhAccentRed}" FontSize="11.5" IsVisible="False" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+          <Button Content="Cancel" Width="88" Click="OnCancelClick" />
+          <Button Classes="primary" Content="Apply" Width="96" IsDefault="True" Click="OnApplyClick" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

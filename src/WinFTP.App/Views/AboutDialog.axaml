@@ -1,0 +1,111 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.AboutDialog"
+        Width="560"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="About WinFTP">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <StackPanel>
+      <!-- Header modal custom (frameless) -->
+      <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,9" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" NameIcon="info-circle" Size="16" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="About WinFTP" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnCloseClick" ToolTip.Tip="Close">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="20,16,20,18" Spacing="12">
+        <!-- Hero App Identity -->
+        <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+          <Border CornerRadius="8" ClipToBounds="True" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" Background="{StaticResource GhBgDeep}" Padding="4">
+            <Image Source="avares://WinFTP/Assets/logo.png" Width="54" Height="54" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="3">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <TextBlock Text="WinFTP" FontSize="20" FontWeight="Bold" />
+              <Border Background="#243fb950" BorderBrush="{StaticResource GhAccentGreen}" BorderThickness="1" CornerRadius="10" Padding="8,2" VerticalAlignment="Center">
+                <TextBlock x:Name="VersionBadgeText" Text="v1.0.1 Portable" FontSize="10.5" Foreground="{StaticResource GhAccentGreen}" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Border>
+            </StackPanel>
+            <TextBlock Text="Portable Dual-Pane FTP, FTPS, SFTP &amp; SSH Client" Classes="muted" FontSize="11.5" />
+            <TextBlock Text=".NET 10 • Avalonia UI 12.2 • FluentFTP • SSH.NET" Classes="dim" FontSize="11" />
+          </StackPanel>
+        </StackPanel>
+
+        <!-- Kartu Application Update -->
+        <Border x:Name="UpdateCard" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6" Padding="12">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Application Update" FontWeight="SemiBold" FontSize="12.5" />
+                <TextBlock x:Name="UpdateStatusText" Text="Ready to check GitHub Releases" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button x:Name="CheckUpdateButton" Content="Check Update" Padding="10,4" FontSize="11.5" Click="OnCheckUpdateClick" />
+                <Button x:Name="ApplyUpdateButton" Classes="primary" Content="Update &amp; Restart" Padding="10,4" FontSize="11.5" IsVisible="False" Click="OnApplyUpdateClick" />
+                <Button x:Name="OpenReleaseButton" Content="Open Release" Padding="10,4" FontSize="11.5" IsVisible="False" Click="OnOpenReleaseClick" />
+              </StackPanel>
+            </Grid>
+
+            <ProgressBar x:Name="UpdateProgressBar" Minimum="0" Maximum="100" Value="0" IsVisible="False" />
+          </StackPanel>
+        </Border>
+
+        <!-- Tabel Metadata Kunci-Nilai (Tanpa Garis Bawah) -->
+        <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="1" CornerRadius="6" Padding="12">
+          <Grid ColumnDefinitions="115,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="5">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Version" Classes="muted" />
+            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="VersionRowText" Text="v1.0.1" Foreground="{StaticResource GhAccentBlue}" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Developer" Classes="muted" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="Aozora Kenzu" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Organization" Classes="muted" />
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="AKZ Team" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Email" Classes="muted" />
+            <TextBlock Grid.Row="3" Grid.Column="1" Text="aozora@botsec.dev" Foreground="{StaticResource GhAccentBlue}" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Website" Classes="muted" />
+            <TextBlock Grid.Row="4" Grid.Column="1" Text="https://botsec.dev" Foreground="{StaticResource GhAccentBlue}" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Telegram" Classes="muted" />
+            <TextBlock Grid.Row="5" Grid.Column="1" Text="https://t.me/AozoraKZ" Foreground="{StaticResource GhAccentBlue}" />
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="GitHub" Classes="muted" />
+            <TextBlock Grid.Row="6" Grid.Column="1" Text="https://github.com/aozora-kenzu/WinFTP" Foreground="{StaticResource GhAccentBlue}" />
+
+            <TextBlock Grid.Row="7" Grid.Column="0" Text="License" Classes="muted" />
+            <TextBlock Grid.Row="7" Grid.Column="1" Text="MIT License (Copyright © 2026 Aozora Kenzu / AKZ Team)" TextWrapping="Wrap" />
+
+            <TextBlock Grid.Row="8" Grid.Column="0" Text="Stack" Classes="muted" />
+            <TextBlock Grid.Row="8" Grid.Column="1" Text=".NET 10 + Avalonia UI 12.2 (Single-File Portable)" />
+
+            <TextBlock Grid.Row="9" Grid.Column="0" Text="App Folder" Classes="muted" />
+            <TextBlock Grid.Row="9" Grid.Column="1" x:Name="AppFolderText" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource GhAccentBlue}" />
+
+            <TextBlock Grid.Row="10" Grid.Column="0" Text="Data Folder" Classes="muted" />
+            <TextBlock Grid.Row="10" Grid.Column="1" x:Name="DataPathText" TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource GhAccentGreen}" />
+          </Grid>
+        </Border>
+
+        <!-- Tombol Aksi Bawah -->
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+            <Button Content="GitHub Profile" Click="OnOpenGitHubClick" />
+            <Button Content="Telegram" Click="OnOpenTelegramClick" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="primary" Content="Close" Width="88" IsDefault="True" Click="OnCloseClick" />
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

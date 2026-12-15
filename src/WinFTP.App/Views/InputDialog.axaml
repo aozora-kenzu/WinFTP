@@ -1,0 +1,35 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.InputDialog"
+        Width="440"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="Input">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <StackPanel>
+      <!-- Header modal custom (frameless) -->
+      <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,8" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" x:Name="TitleIcon" NameIcon="edit" Size="15" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" x:Name="TitleLabel" Text="Input" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnCancelClick" ToolTip.Tip="Close">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="18,14,18,16" Spacing="12">
+        <TextBlock x:Name="PromptLabel" TextWrapping="Wrap" Foreground="{StaticResource GhTextPrimary}" />
+        <TextBox x:Name="InputBox" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+          <Button x:Name="CancelButton" Content="Cancel" Width="88" Click="OnCancelClick" />
+          <Button x:Name="OkButton" Classes="primary" Content="OK" Width="92" IsDefault="True" Click="OnOkClick" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

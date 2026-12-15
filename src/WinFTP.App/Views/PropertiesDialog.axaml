@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.PropertiesDialog"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="Properties">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <StackPanel>
+      <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,9" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" NameIcon="info-circle" Size="16" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="Item Properties" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnCloseClick" ToolTip.Tip="Close">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="18,14,18,18" Spacing="12">
+        <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="5" Padding="12">
+          <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Location" Classes="muted" />
+            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="LocationText" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Name" Classes="muted" />
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="NameText" TextWrapping="Wrap" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Full Path" Classes="muted" />
+            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="PathText" TextWrapping="Wrap" Foreground="{StaticResource GhAccentBlue}" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Type" Classes="muted" />
+            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="TypeText" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="Size" Classes="muted" />
+            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="SizeText" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Modified" Classes="muted" />
+            <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ModifiedText" />
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="Permissions" Classes="muted" />
+            <TextBlock Grid.Row="6" Grid.Column="1" x:Name="PermissionsText" />
+          </Grid>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="Copy Path" Click="OnCopyPathClick" />
+          <Button Classes="primary" Content="Close" Width="88" IsDefault="True" Click="OnCloseClick" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

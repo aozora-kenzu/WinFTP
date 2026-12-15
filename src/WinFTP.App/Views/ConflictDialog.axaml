@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.ConflictDialog"
+        Width="500"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="Destination File Already Exists">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <StackPanel>
+      <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,9" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" NameIcon="alert-triangle" Size="16" StrokeHex="#d29922" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="Destination File Already Exists" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnSkipClick" ToolTip.Tip="Skip">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="18,14,18,18" Spacing="12">
+        <TextBlock x:Name="FileNameText" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+          <Border Grid.Column="0" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="5" Padding="10">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="SourceHeader" Text="SOURCE" Classes="section-title" />
+              <TextBlock x:Name="SourceSizeText" FontWeight="SemiBold" />
+              <TextBlock x:Name="SourceDateText" Classes="muted" FontSize="11" />
+            </StackPanel>
+          </Border>
+
+          <Border Grid.Column="1" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="5" Padding="10">
+            <StackPanel Spacing="4">
+              <TextBlock x:Name="DestHeader" Text="DESTINATION" Classes="section-title" />
+              <TextBlock x:Name="DestSizeText" FontWeight="SemiBold" />
+              <TextBlock x:Name="DestDateText" Classes="muted" FontSize="11" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <CheckBox x:Name="ApplyAllCheck" Content="Apply this action to all remaining conflicts in this batch" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+          <Button Content="Skip" Click="OnSkipClick" />
+          <Button Content="Rename" Click="OnRenameClick" />
+          <Button Content="Overwrite if Newer" Click="OnOverwriteNewerClick" />
+          <Button Classes="primary" Content="Overwrite" IsDefault="True" Click="OnOverwriteClick" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

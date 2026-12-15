@@ -1,0 +1,96 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.SiteEditorDialog"
+        Width="560"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="Site Profile Editor">
+  <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <StackPanel>
+      <!-- Header modal custom (frameless) -->
+      <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,9" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" NameIcon="server" Size="16" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="Site Profile Configuration" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnCancelClick" ToolTip.Tip="Close">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="18,14,18,18" Spacing="12">
+        <Grid ColumnDefinitions="*,140,115" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Site Name" Classes="section-title" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="Group" Classes="section-title" />
+          <TextBlock Grid.Row="0" Grid.Column="2" Text="Tag Color" Classes="section-title" />
+          <TextBox Grid.Row="1" Grid.Column="0" x:Name="NameBox" PlaceholderText="Production Web Server" />
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="GroupBox" PlaceholderText="General" />
+          <ComboBox Grid.Row="1" Grid.Column="2" x:Name="ColorBox" HorizontalAlignment="Stretch">
+            <ComboBoxItem Content="Blue" Tag="#58a6ff" />
+            <ComboBoxItem Content="Green" Tag="#3fb950" />
+            <ComboBoxItem Content="Orange" Tag="#d29922" />
+            <ComboBoxItem Content="Red" Tag="#f85149" />
+            <ComboBoxItem Content="Purple" Tag="#bc8cff" />
+            <ComboBoxItem Content="Yellow" Tag="#e3b341" />
+          </ComboBox>
+        </Grid>
+
+        <Grid ColumnDefinitions="155,*,84" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Protocol" Classes="section-title" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="Host" Classes="section-title" />
+          <TextBlock Grid.Row="0" Grid.Column="2" Text="Port" Classes="section-title" />
+          <ComboBox Grid.Row="1" Grid.Column="0" x:Name="ProtocolBox" HorizontalAlignment="Stretch" SelectionChanged="OnProtocolChanged" />
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="HostBox" PlaceholderText="ftp.example.com" />
+          <TextBox Grid.Row="1" Grid.Column="2" x:Name="PortBox" PlaceholderText="22" />
+        </Grid>
+
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Username" Classes="section-title" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="Password" Classes="section-title" />
+          <TextBox Grid.Row="1" Grid.Column="0" x:Name="UserBox" PlaceholderText="root / anonymous" />
+          <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="4">
+            <TextBox Grid.Column="0" x:Name="PasswordBox" PasswordChar="•" PlaceholderText="Password" />
+            <Button Grid.Column="1" Classes="icon-btn" ToolTip.Tip="Show / Hide Password" Click="OnTogglePasswordClick">
+              <ctrl:HugeIcon x:Name="PasswordEyeIcon" NameIcon="eye" Size="15" StrokeHex="#8b949e" />
+            </Button>
+          </Grid>
+        </Grid>
+
+        <StackPanel x:Name="SshKeyPanel" Spacing="6">
+          <TextBlock Text="SSH Private Key (SFTP / SSH Optional)" Classes="section-title" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox Grid.Column="0" x:Name="KeyPathBox" PlaceholderText="~/.ssh/id_ed25519 (optional)" />
+            <Button Grid.Column="1" Content="Scan ~/.ssh" Click="OnScanSshKeysClick" ToolTip.Tip="Detect keys inside user ~/.ssh folder" />
+          </Grid>
+          <ComboBox x:Name="DetectedKeysBox" IsVisible="False" HorizontalAlignment="Stretch" SelectionChanged="OnDetectedKeySelected" PlaceholderText="Select detected SSH key..." />
+          <TextBox x:Name="PassphraseBox" PasswordChar="•" PlaceholderText="Key passphrase (if encrypted)" />
+        </StackPanel>
+
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="Default Local Folder" Classes="section-title" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="Default Remote Path" Classes="section-title" />
+          <TextBox Grid.Row="1" Grid.Column="0" x:Name="LocalPathBox" PlaceholderText="Optional local path" />
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="RemotePathBox" PlaceholderText="/" />
+        </Grid>
+
+        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="14" Margin="0,2,0,0">
+          <CheckBox Grid.Column="0" x:Name="PassiveCheck" Content="Passive Mode (PASV)" VerticalAlignment="Center" />
+          <CheckBox Grid.Column="1" x:Name="AcceptCertCheck" Content="Allow Self-Signed TLS" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="2" Text="Timeout (s):" Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" />
+          <TextBox Grid.Column="3" x:Name="TimeoutBox" Width="62" HorizontalContentAlignment="Center" />
+        </Grid>
+
+        <TextBlock x:Name="ValidationLabel" Foreground="{StaticResource GhAccentRed}" FontSize="11.5" IsVisible="False" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,6,0,0">
+          <Button Content="Cancel" Width="92" Click="OnCancelClick" />
+          <Button Classes="primary" Content="Save Site" Width="110" IsDefault="True" Click="OnSaveClick" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

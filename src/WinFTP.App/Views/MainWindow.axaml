@@ -1,0 +1,842 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WinFTP.ViewModels"
+        xmlns:models="using:WinFTP.Models"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="WinFTP — Portable FTP / FTPS / SFTP / SSH Client"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Width="1360"
+        Height="840"
+        MinWidth="1020"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+
+  <Border x:Name="RootBorder" Background="{StaticResource GhBgPrimary}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1">
+    <Grid>
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto">
+
+        <!-- BAR 1: CUSTOM FRAMELESS HEADER (GAYA ZED.DEV + GITHUB DARK) -->
+        <Border Grid.Row="0"
+                x:Name="TitleBarHost"
+                Background="{StaticResource GhBgDeep}"
+                BorderBrush="{StaticResource GhBorderPrimary}"
+                BorderThickness="0,0,0,1"
+                Padding="10,5,6,5"
+                PointerPressed="OnTitleBarPointerPressed"
+                DoubleTapped="OnTitleBarDoubleTapped">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <!-- Ikon Kustom & Judul Aplikasi -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Image Source="avares://WinFTP/Assets/logo.png" Width="22" Height="22" VerticalAlignment="Center" />
+              <TextBlock Text="WinFTP" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+              <Border Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="10" Padding="7,2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding AppVersionDisplay}" FontSize="9.5" Foreground="{StaticResource GhAccentBlue}" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Border>
+              <Button Classes="icon-btn" Command="{Binding ToggleSiteManagerCommand}" ToolTip.Tip="Toggle Site Manager (Ctrl+B)">
+                <ctrl:HugeIcon NameIcon="layout-sidebar-left-collapse" Size="15" StrokeHex="#8b949e" />
+              </Button>
+            </StackPanel>
+
+            <!-- Status Sesi Aktif di Tengah (Area Drag) -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Border Width="8" Height="8" CornerRadius="4"
+                      Background="{Binding ConnectionBadgeColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                      VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ConnectionBadgeText}" FontSize="10.5" FontWeight="Bold"
+                         Foreground="{Binding ConnectionBadgeColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                         VerticalAlignment="Center" />
+              <TextBlock Text="|" Classes="dim" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding ActiveConnectionSummary}" Classes="muted" FontSize="11.5" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Utilitas + Kontrol Jendela Custom (Minimize / Maximize / Close) -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+              <Button Padding="8,4" FontSize="11" Command="{Binding ShowCommandPaletteCommand}" ToolTip.Tip="Command Palette (Ctrl+K)">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <ctrl:HugeIcon NameIcon="search" Size="13" StrokeHex="#8b949e" VerticalAlignment="Center" />
+                  <TextBlock Text="Ctrl+K" Classes="muted" FontSize="10.5" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Padding="8,4" FontSize="11" Command="{Binding ToggleLayoutModeCommand}" ToolTip.Tip="Toggle Dual-Pane / Remote-Only Layout (Ctrl+Shift+D)">
+                <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                  <ctrl:HugeIcon NameIcon="arrows-left-right" Size="13" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding LayoutModeLabel}" FontSize="10.5" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="icon-btn" Command="{Binding ToggleDirectoryCompareCommand}" ToolTip.Tip="Toggle Directory Compare (Ctrl+Shift+C)">
+                <ctrl:HugeIcon NameIcon="arrows-exchange" Size="15" StrokeHex="#3fb950" />
+              </Button>
+
+              <Button Classes="icon-btn" Command="{Binding OpenNewTerminalWindowCommand}" IsVisible="{Binding IsSshOrSftpConnected}" ToolTip.Tip="Open Portable SSH Terminal (New Window)">
+                <ctrl:HugeIcon NameIcon="terminal-2" Size="15" StrokeHex="#3fb950" />
+              </Button>
+
+              <Button Classes="icon-btn" Command="{Binding ToggleHiddenFilesCommand}" ToolTip.Tip="Toggle Hidden Files (Dotfiles)">
+                <ctrl:HugeIcon NameIcon="eye" Size="15" StrokeHex="#8b949e" />
+              </Button>
+
+              <Button Classes="icon-btn" Command="{Binding ShowSettingsCommand}" ToolTip.Tip="Settings &amp; Portable Vault">
+                <ctrl:HugeIcon NameIcon="lock" Size="15" StrokeHex="#d29922" />
+              </Button>
+
+              <Button Classes="icon-btn" Command="{Binding ShowAboutCommand}" ToolTip.Tip="About WinFTP &amp; Check Updates">
+                <Grid>
+                  <ctrl:HugeIcon NameIcon="info-circle" Size="15" StrokeHex="#58a6ff" />
+                  <Border IsVisible="{Binding IsUpdateAvailable}" Width="6" Height="6" CornerRadius="3"
+                          Background="{StaticResource GhAccentGreen}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                </Grid>
+              </Button>
+
+              <Border Width="1" Height="16" Background="{StaticResource GhBorderPrimary}" Margin="4,0" VerticalAlignment="Center" />
+
+              <Button Classes="win-ctrl" Click="OnMinimizeClick" ToolTip.Tip="Minimize">
+                <ctrl:HugeIcon NameIcon="minus" Size="14" StrokeHex="#8b949e" />
+              </Button>
+              <Button Classes="win-ctrl" Click="OnMaximizeRestoreClick" ToolTip.Tip="Maximize / Restore">
+                <ctrl:HugeIcon x:Name="MaxRestoreIcon" NameIcon="square" Size="13" StrokeHex="#8b949e" />
+              </Button>
+              <Button Classes="win-close" Click="OnCloseWindowClick" ToolTip.Tip="Close WinFTP">
+                <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#e6edf3" />
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- BAR 2: MULTI-TAB SESSION STRIP -->
+        <Border Grid.Row="1" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="0,0,0,1" Padding="8,4">
+          <Grid ColumnDefinitions="*,Auto">
+            <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <ItemsControl ItemsSource="{Binding Tabs}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" Spacing="5" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:TabSession">
+                      <Border Background="{Binding TabBgColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                              BorderBrush="{Binding TabBorderColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                              BorderThickness="1"
+                              CornerRadius="4"
+                              Padding="8,3"
+                              Cursor="Hand"
+                              Tag="{Binding}"
+                              PointerPressed="OnTabChipPointerPressed">
+                        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                          <Border Width="7" Height="7" CornerRadius="4"
+                                  Background="{Binding StatusDotColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                  VerticalAlignment="Center" />
+                          <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="3" Padding="5,2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding ProtocolShortLabel}" FontSize="9.5" FontWeight="Bold" Foreground="{StaticResource GhAccentBlue}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                          </Border>
+                          <TextBlock Text="{Binding Label}" FontSize="11.5" MaxWidth="150" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          <Button Classes="icon-btn" MinWidth="18" MinHeight="18" Padding="2" Tag="{Binding}" Click="OnCloseTabChipClick" VerticalAlignment="Center" ToolTip.Tip="Close Tab (Ctrl+W)">
+                            <ctrl:HugeIcon NameIcon="x" Size="11" StrokeHex="#8b949e" VerticalAlignment="Center" />
+                          </Button>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Classes="icon-btn" Command="{Binding NewTabCommand}" ToolTip.Tip="New Connection Tab (Ctrl+T)">
+                  <ctrl:HugeIcon NameIcon="plus" Size="14" StrokeHex="#58a6ff" />
+                </Button>
+              </StackPanel>
+            </ScrollViewer>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+              <Border IsVisible="{Binding IsCompareActive}" Background="#243fb950" BorderBrush="{StaticResource GhAccentGreen}" BorderThickness="1" CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
+                <TextBlock Text="COMPARE ON" FontSize="10" FontWeight="Bold" Foreground="{StaticResource GhAccentGreen}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+              </Border>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- BAR 3: QUICK CONNECT -->
+        <Border Grid.Row="2" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="0,0,0,1" Padding="10,6">
+          <Grid ColumnDefinitions="132,*,74,145,145,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+            <ComboBox Grid.Column="0"
+                      ItemsSource="{Binding Protocols}"
+                      SelectedItem="{Binding QuickProtocol}"
+                      IsEnabled="{Binding CanConnect}"
+                      HorizontalAlignment="Stretch"
+                      ToolTip.Tip="Protocol (SFTP / SSH / FTP / FTPS)" />
+
+            <TextBox Grid.Column="1"
+                     x:Name="QuickHostBox"
+                     Text="{Binding QuickHost}"
+                     IsEnabled="{Binding CanConnect}"
+                     PlaceholderText="Host (e.g. 192.168.1.10 or ftp.server.com)"
+                     KeyDown="OnQuickConnectKeyDown" />
+
+            <TextBox Grid.Column="2"
+                     Text="{Binding QuickPort}"
+                     IsEnabled="{Binding CanConnect}"
+                     PlaceholderText="Port"
+                     KeyDown="OnQuickConnectKeyDown" />
+
+            <TextBox Grid.Column="3"
+                     Text="{Binding QuickUsername}"
+                     IsEnabled="{Binding CanConnect}"
+                     PlaceholderText="Username"
+                     KeyDown="OnQuickConnectKeyDown" />
+
+            <TextBox Grid.Column="4"
+                     Text="{Binding QuickPassword}"
+                     IsEnabled="{Binding CanConnect}"
+                     PasswordChar="•"
+                     PlaceholderText="Password"
+                     KeyDown="OnQuickConnectKeyDown" />
+
+            <Button Grid.Column="5" Classes="primary" Width="34" Height="30" Padding="0" Command="{Binding QuickConnectCommand}" IsEnabled="{Binding CanConnect}" ToolTip.Tip="Connect (Enter)">
+              <ctrl:HugeIcon NameIcon="plug-connected" Size="16" />
+            </Button>
+
+            <Button Grid.Column="6" Classes="danger" Width="34" Height="30" Padding="0" Command="{Binding DisconnectCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Disconnect Active Session">
+              <ctrl:HugeIcon NameIcon="plug-connected-x" Size="16" />
+            </Button>
+
+            <Button Grid.Column="7" Classes="success" Width="34" Height="30" Padding="0" Command="{Binding OpenNewTerminalWindowCommand}" IsVisible="{Binding IsSshOrSftpConnected}" ToolTip.Tip="Open Portable SSH Terminal (New Window)">
+              <ctrl:HugeIcon NameIcon="terminal-2" Size="16" />
+            </Button>
+
+            <Button Grid.Column="8" Width="34" Height="30" Padding="0" Command="{Binding AddSiteCommand}" ToolTip.Tip="Save Current Connection to Site Manager">
+              <ctrl:HugeIcon NameIcon="device-floppy" Size="16" StrokeHex="#58a6ff" />
+            </Button>
+          </Grid>
+        </Border>
+
+        <!-- BAR 4: UPDATE AVAILABLE BANNER -->
+        <Border Grid.Row="3"
+                IsVisible="{Binding IsUpdateBannerVisible}"
+                Background="#2458a6ff"
+                BorderBrush="{StaticResource GhAccentBlue}"
+                BorderThickness="0,0,0,1"
+                Padding="12,5">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <ctrl:HugeIcon NameIcon="cloud-download" Size="14" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding UpdateBannerText}" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <Button Classes="primary" Content="Update &amp; Restart" Padding="8,2" FontSize="11" Command="{Binding ApplyBannerUpdateCommand}" />
+              <Button Content="Details" Padding="8,2" FontSize="11" Command="{Binding ShowAboutCommand}" />
+              <Button Classes="icon-btn" MinWidth="22" MinHeight="22" Command="{Binding DismissUpdateBannerCommand}" ToolTip.Tip="Dismiss">
+                <ctrl:HugeIcon NameIcon="x" Size="12" StrokeHex="#8b949e" />
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- AREA UTAMA: SIDEBAR SITE MANAGER + WORKSPACE (DUAL-PANE / REMOTE-ONLY / FULL SSH TERMINAL) -->
+        <Grid Grid.Row="4" ColumnDefinitions="Auto,*" Background="{StaticResource GhBgPrimary}">
+
+          <!-- SIDEBAR: SITE MANAGER -->
+          <Border Grid.Column="0"
+                  Width="258"
+                  IsVisible="{Binding ShowSiteManager}"
+                  Background="{StaticResource GhBgPanel}"
+                  BorderBrush="{StaticResource GhBorderPrimary}"
+                  BorderThickness="0,0,1,0">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+              <Border Grid.Row="0" Padding="10,7" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <ctrl:HugeIcon NameIcon="server" Size="15" StrokeHex="#58a6ff" />
+                    <TextBlock Text="SITE MANAGER" Classes="section-title" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                    <Button Classes="icon-btn" Command="{Binding ShowSettingsCommand}" ToolTip.Tip="Import / Export Sites &amp; Vault">
+                      <ctrl:HugeIcon NameIcon="arrows-transfer-down" Size="14" StrokeHex="#8b949e" />
+                    </Button>
+                    <Button Classes="icon-btn" Command="{Binding AddSiteCommand}" ToolTip.Tip="Add New Site">
+                      <ctrl:HugeIcon NameIcon="plus" Size="15" StrokeHex="#3fb950" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <Border Grid.Row="1" Padding="8,6" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1">
+                <TextBox Text="{Binding SiteSearchQuery}" PlaceholderText="Filter sites..." />
+              </Border>
+
+              <Grid Grid.Row="2">
+                <ListBox x:Name="SitesListBox"
+                         ItemsSource="{Binding FilteredSites}"
+                         SelectedItem="{Binding SelectedSite}"
+                         IsVisible="{Binding IsSitesListVisible}"
+                         Background="{StaticResource GhBgPanel}"
+                         DoubleTapped="OnSiteDoubleTapped">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:SiteProfile">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="2,3">
+                        <Border Grid.Column="0" Width="8" Height="8" CornerRadius="4"
+                                Background="{Binding SafeColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="112" VerticalAlignment="Center" />
+                            <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="3" Padding="5,2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding ProtocolLabel}" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource GhAccentBlue}" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Text="{Binding EndpointSummary}" Classes="dim" FontSize="10.5" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                          <Button Classes="icon-btn" MinWidth="22" MinHeight="22" Padding="2" Tag="{Binding}" Click="OnOpenSiteNewTabClick" ToolTip.Tip="Open in New Tab">
+                            <ctrl:HugeIcon NameIcon="plus" Size="12" StrokeHex="#3fb950" />
+                          </Button>
+                          <Button Classes="icon-btn" MinWidth="22" MinHeight="22" Padding="2" Tag="{Binding}" Click="OnEditSiteItemClick" ToolTip.Tip="Edit Site">
+                            <ctrl:HugeIcon NameIcon="edit" Size="12" StrokeHex="#8b949e" />
+                          </Button>
+                          <Button Classes="icon-btn" MinWidth="22" MinHeight="22" Padding="2" Tag="{Binding}" Click="OnDeleteSiteItemClick" ToolTip.Tip="Delete Site">
+                            <ctrl:HugeIcon NameIcon="trash" Size="12" StrokeHex="#f85149" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Tampilan Saat Portable Vault Terkunci Master Password -->
+                <StackPanel IsVisible="{Binding IsVaultLocked}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="16">
+                  <ctrl:HugeIcon NameIcon="lock" Size="28" StrokeHex="#d29922" HorizontalAlignment="Center" />
+                  <TextBlock Text="Portable Vault Locked" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                  <TextBlock Text="Unlock with your Master Password to access saved sites." Classes="dim" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" />
+                  <Button Classes="primary" Content="Unlock Vault" HorizontalAlignment="Center" Command="{Binding UnlockVaultCommand}" />
+                </StackPanel>
+
+                <!-- Tampilan Saat data/sites.json Gagal Dibaca (Cegah Penimpaan Profil) -->
+                <StackPanel IsVisible="{Binding HasSitesLoadError}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Margin="16">
+                  <ctrl:HugeIcon NameIcon="alert-triangle" Size="28" StrokeHex="#f85149" HorizontalAlignment="Center" />
+                  <TextBlock Text="Sites File Error" FontWeight="SemiBold" Foreground="{StaticResource GhAccentRed}" HorizontalAlignment="Center" />
+                  <TextBlock Text="{Binding SitesLoadErrorMessage}" Classes="dim" FontSize="10.5" TextWrapping="Wrap" TextAlignment="Center" />
+                  <TextBlock Text="Saving is paused to protect data/sites.json from being overwritten." Classes="muted" FontSize="10.5" TextWrapping="Wrap" TextAlignment="Center" />
+                  <Button Classes="primary" Content="Retry Load" HorizontalAlignment="Center" Command="{Binding ReloadSitesCommand}" />
+                </StackPanel>
+              </Grid>
+
+              <Border Grid.Row="3" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,1,0,0" Padding="10,5">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <ctrl:HugeIcon NameIcon="lock" Size="12" StrokeHex="#3fb950" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding PortableDataDirectory}" Classes="dim" FontSize="10" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <Button Grid.Column="1"
+                          IsVisible="{Binding IsMasterPasswordEnabled}"
+                          Content="Lock"
+                          Padding="6,1"
+                          FontSize="10"
+                          Command="{Binding LockVaultCommand}" />
+                </Grid>
+              </Border>
+            </Grid>
+          </Border>
+
+          <!-- WORKSPACE KANAN: FULL-TAB SSH TERMINAL ATAU DUAL/REMOTE FILE EXPLORER -->
+          <Grid Grid.Column="1">
+            <!-- MODE A: FULL-TAB INTERACTIVE SSH TERMINAL (PROTOKOL SSH, TANPA KOTAK INPUT TERPISAH) -->
+            <Grid RowDefinitions="Auto,*"
+                  IsVisible="{Binding IsFullSshTabActive}"
+                  Background="{StaticResource GhBgDeep}">
+              <Border Grid.Row="0" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="0,0,0,1" Padding="10,6">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ctrl:HugeIcon NameIcon="terminal-2" Size="15" StrokeHex="#3fb950" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ActiveConnectionSummary}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                    <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="10" Padding="7,2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding TerminalStatusText}" FontSize="10" FontWeight="SemiBold"
+                                 Foreground="{Binding TerminalStatusColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                 VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Border>
+                  </StackPanel>
+
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Button Content="Reconnect Shell" Padding="8,3" FontSize="11" Classes="success"
+                            IsVisible="{Binding !IsTerminalConnected}"
+                            Command="{Binding ConnectTerminalCommand}" />
+                    <Button Content="Ctrl+C" Padding="8,3" FontSize="11"
+                            IsEnabled="{Binding IsTerminalConnected}"
+                            Command="{Binding SendTerminalInterruptCommand}" />
+                    <Button Content="Paste" Padding="8,3" FontSize="11"
+                            IsEnabled="{Binding IsTerminalConnected}"
+                            Click="OnFullTerminalPasteClick" />
+                    <Button Content="Copy" Padding="8,3" FontSize="11"
+                            Click="OnFullTerminalCopyClick" />
+                    <Button Content="Clear" Padding="8,3" FontSize="11"
+                            Command="{Binding ClearTerminalCommand}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+
+              <TextBox Grid.Row="1"
+                       x:Name="FullTerminalOutputBox"
+                       Text="{Binding TerminalOutput}"
+                       IsReadOnly="True"
+                       AcceptsReturn="False"
+                       AcceptsTab="False"
+                       TextWrapping="Wrap"
+                       Background="{StaticResource GhBgDeep}"
+                       Foreground="{StaticResource GhTextPrimary}"
+                       CaretBrush="{StaticResource GhAccentGreen}"
+                       BorderThickness="0"
+                       CornerRadius="0"
+                       Padding="12,10"
+                       FontSize="12.5"
+                       VerticalContentAlignment="Top"
+                       ScrollViewer.VerticalScrollBarVisibility="Auto">
+                <TextBox.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Copy Selection (Ctrl+Shift+C)" Click="OnFullTerminalCopyClick" />
+                    <MenuItem Header="Paste (Ctrl+V)" Click="OnFullTerminalPasteClick" />
+                    <MenuItem Header="Select All" Click="OnFullTerminalSelectAllClick" />
+                    <Separator />
+                    <MenuItem Header="Send Interrupt (Ctrl+C)" Command="{Binding SendTerminalInterruptCommand}" />
+                    <MenuItem Header="Clear Screen (Ctrl+L)" Command="{Binding ClearTerminalCommand}" />
+                    <Separator />
+                    <MenuItem Header="Reconnect Shell" Command="{Binding ConnectTerminalCommand}" />
+                  </ContextMenu>
+                </TextBox.ContextMenu>
+              </TextBox>
+            </Grid>
+
+            <!-- MODE B: DUAL-PANE (LOCAL | REMOTE) ATAU REMOTE-ONLY FILE EXPLORER -->
+            <Grid x:Name="ExplorerGrid" IsVisible="{Binding IsFileExplorerVisible}" ColumnDefinitions="*,*">
+              <!-- PANEL KIRI: LOCAL FILES -->
+              <Border Grid.Column="0"
+                      IsVisible="{Binding IsLocalPaneVisible}"
+                      BorderBrush="{Binding LocalPaneBorderColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                      BorderThickness="0,0,1,0"
+                      PointerPressed="OnLocalPanePointerPressed">
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+                  <!-- Header Panel Lokal -->
+                  <Border Grid.Row="0" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="10,5">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ctrl:HugeIcon NameIcon="device-desktop" Size="15" StrokeHex="#58a6ff" />
+                        <TextBlock Text="LOCAL" Classes="section-title" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Drives}" SelectedItem="{Binding SelectedDrive}" MinHeight="24" Padding="6,2" FontSize="11.5" />
+                      </StackPanel>
+
+                      <TextBlock Grid.Column="1" Text="{Binding LocalStatsText}" Classes="dim" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+                        <Button Classes="icon-btn" Command="{Binding GoLocalHomeCommand}" ToolTip.Tip="User Home Folder">
+                          <ctrl:HugeIcon NameIcon="home" Size="14" StrokeHex="#8b949e" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding GoLocalUpCommand}" ToolTip.Tip="Parent Folder (Backspace)">
+                          <ctrl:HugeIcon NameIcon="arrow-up" Size="14" StrokeHex="#8b949e" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding RefreshLocalCommand}" ToolTip.Tip="Refresh Local (F5)">
+                          <ctrl:HugeIcon NameIcon="refresh" Size="14" StrokeHex="#8b949e" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding CreateLocalFolderCommand}" ToolTip.Tip="New Local Folder">
+                          <ctrl:HugeIcon NameIcon="folder-plus" Size="14" StrokeHex="#58a6ff" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding CreateLocalFileCommand}" ToolTip.Tip="New Local File">
+                          <ctrl:HugeIcon NameIcon="file" Size="14" StrokeHex="#3fb950" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding RenameLocalEntryCommand}" ToolTip.Tip="Rename (F2)">
+                          <ctrl:HugeIcon NameIcon="edit" Size="14" StrokeHex="#d29922" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding ZipLocalEntriesCommand}" ToolTip.Tip="Compress Selected to ZIP">
+                          <ctrl:HugeIcon NameIcon="folder-zip" Size="14" StrokeHex="#58a6ff" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding UnzipLocalEntryCommand}" ToolTip.Tip="Extract Selected ZIP">
+                          <ctrl:HugeIcon NameIcon="package-open" Size="14" StrokeHex="#d29922" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding DeleteLocalEntryCommand}" ToolTip.Tip="Delete (Del)">
+                          <ctrl:HugeIcon NameIcon="trash" Size="14" StrokeHex="#f85149" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding OpenLocalInExplorerCommand}" ToolTip.Tip="Reveal in Windows Explorer">
+                          <ctrl:HugeIcon NameIcon="folder-open" Size="14" StrokeHex="#8b949e" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+
+                  <!-- Path & Filter Lokal -->
+                  <Border Grid.Row="1" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="8,6">
+                    <Grid ColumnDefinitions="*,120" ColumnSpacing="6">
+                      <TextBox Grid.Column="0" x:Name="LocalPathBox" Text="{Binding LocalPath}" KeyDown="OnLocalPathKeyDown" />
+                      <TextBox Grid.Column="1" Text="{Binding LocalSearchQuery}" PlaceholderText="Filter..." />
+                    </Grid>
+                  </Border>
+
+                  <!-- Header Kolom Lokal (Klik untuk Sort) -->
+                  <Border Grid.Row="2" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="0,0,0,1" Padding="10,4">
+                    <Grid ColumnDefinitions="24,*,82,122,56" ColumnSpacing="6">
+                      <Button Grid.Column="1" Classes="icon-btn" HorizontalAlignment="Left" Padding="2,1" Command="{Binding SortLocalByCommand}" CommandParameter="Name">
+                        <TextBlock Text="NAME" Classes="section-title" />
+                      </Button>
+                      <Button Grid.Column="2" Classes="icon-btn" HorizontalAlignment="Right" Padding="2,1" Command="{Binding SortLocalByCommand}" CommandParameter="Size">
+                        <TextBlock Text="SIZE" Classes="section-title" />
+                      </Button>
+                      <Button Grid.Column="3" Classes="icon-btn" HorizontalAlignment="Left" Padding="2,1" Command="{Binding SortLocalByCommand}" CommandParameter="Modified">
+                        <TextBlock Text="MODIFIED" Classes="section-title" />
+                      </Button>
+                      <Button Grid.Column="4" Classes="icon-btn" HorizontalAlignment="Left" Padding="2,1" Command="{Binding SortLocalByCommand}" CommandParameter="Permissions">
+                        <TextBlock Text="ATTR" Classes="section-title" />
+                      </Button>
+                    </Grid>
+                  </Border>
+
+                  <!-- Daftar File Lokal (Multi-Select + Drag Source & Drop Target) -->
+                  <ListBox Grid.Row="3"
+                           x:Name="LocalListBox"
+                           SelectionMode="Multiple"
+                           ItemsSource="{Binding LocalEntries}"
+                           SelectedItem="{Binding SelectedLocalEntry}"
+                           SelectedItems="{Binding SelectedLocalEntries}"
+                           DragDrop.AllowDrop="True"
+                           DoubleTapped="OnLocalDoubleTapped"
+                           KeyDown="OnLocalListKeyDown">
+                    <ListBox.ContextMenu>
+                      <ContextMenu>
+                        <MenuItem Header="Upload Selected to Remote" Command="{Binding UploadSelectedCommand}" />
+                        <MenuItem Header="Quick Edit" Command="{Binding EditLocalFileCommand}" />
+                        <Separator />
+                        <MenuItem Header="New Folder..." Command="{Binding CreateLocalFolderCommand}" />
+                        <MenuItem Header="New File..." Command="{Binding CreateLocalFileCommand}" />
+                        <MenuItem Header="Rename..." Command="{Binding RenameLocalEntryCommand}" />
+                        <Separator />
+                        <MenuItem Header="Compress to ZIP..." Command="{Binding ZipLocalEntriesCommand}" />
+                        <MenuItem Header="Extract ZIP..." Command="{Binding UnzipLocalEntryCommand}" />
+                        <Separator />
+                        <MenuItem Header="Reveal in Explorer" Command="{Binding OpenLocalInExplorerCommand}" />
+                        <MenuItem Header="Copy Path" Click="OnCopyLocalPathClick" />
+                        <MenuItem Header="Properties" Command="{Binding ShowLocalPropertiesCommand}" />
+                        <Separator />
+                        <MenuItem Header="Delete..." Command="{Binding DeleteLocalEntryCommand}" />
+                      </ContextMenu>
+                    </ListBox.ContextMenu>
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="models:FileEntry">
+                        <Grid ColumnDefinitions="24,*,82,122,56" ColumnSpacing="6">
+                          <ctrl:HugeIcon Grid.Column="0" NameIcon="{Binding IconName}" Size="15" StrokeHex="{Binding IconColor}" VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                            <Border IsVisible="{Binding HasCompareBadge}"
+                                    Background="{Binding CompareBadgeBg, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                    CornerRadius="3"
+                                    Padding="5,2"
+                                    VerticalAlignment="Center">
+                              <TextBlock Text="{Binding CompareBadgeText}" FontSize="9" FontWeight="Bold"
+                                         Foreground="{Binding CompareBadgeColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                         VerticalAlignment="Center" HorizontalAlignment="Center" />
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" Classes="muted" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="3" Text="{Binding ModifiedDisplay}" Classes="dim" FontSize="11" VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="4" Text="{Binding Permissions}" Classes="dim" FontSize="11" VerticalAlignment="Center" />
+                        </Grid>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+
+                  <Border Grid.Row="4" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,1,0,0" Padding="10,4">
+                    <TextBlock Text="{Binding LocalPath}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  </Border>
+                </Grid>
+              </Border>
+
+              <!-- PANEL KANAN: REMOTE FILES -->
+              <Border Grid.Column="1"
+                      BorderBrush="{Binding RemotePaneBorderColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                      BorderThickness="1,0,0,0"
+                      PointerPressed="OnRemotePanePointerPressed">
+                <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+                  <Border Grid.Row="0" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="10,5">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ctrl:HugeIcon NameIcon="database" Size="15" StrokeHex="#58a6ff" />
+                        <TextBlock Text="REMOTE" Classes="section-title" VerticalAlignment="Center" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding RemoteStatsText}" Classes="dim" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2">
+                        <Button Classes="icon-btn" Command="{Binding GoRemoteRootCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Remote Root (/)">
+                          <ctrl:HugeIcon NameIcon="home" Size="14" StrokeHex="#8b949e" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding GoRemoteUpCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Parent Directory">
+                          <ctrl:HugeIcon NameIcon="arrow-up" Size="14" StrokeHex="#8b949e" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding RefreshRemoteCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Refresh Remote (F5)">
+                          <ctrl:HugeIcon NameIcon="refresh" Size="14" StrokeHex="#8b949e" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding CreateRemoteFolderCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="New Remote Folder">
+                          <ctrl:HugeIcon NameIcon="folder-plus" Size="14" StrokeHex="#58a6ff" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding CreateRemoteFileCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="New Remote File">
+                          <ctrl:HugeIcon NameIcon="file" Size="14" StrokeHex="#3fb950" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding RenameRemoteEntryCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Rename Remote Item (F2)">
+                          <ctrl:HugeIcon NameIcon="edit" Size="14" StrokeHex="#d29922" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding ZipRemoteEntriesCommand}" IsEnabled="{Binding IsSftpSession}" ToolTip.Tip="Compress Selected to ZIP (SFTP)">
+                          <ctrl:HugeIcon NameIcon="folder-zip" Size="14" StrokeHex="#58a6ff" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding UnzipRemoteEntryCommand}" IsEnabled="{Binding IsSftpSession}" ToolTip.Tip="Extract Selected ZIP (SFTP)">
+                          <ctrl:HugeIcon NameIcon="package-open" Size="14" StrokeHex="#d29922" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding ChmodRemoteEntryCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Permissions (CHMOD)">
+                          <ctrl:HugeIcon NameIcon="shield-lock" Size="14" StrokeHex="#bc8cff" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding OpenNewTerminalWindowCommand}" IsVisible="{Binding IsSshOrSftpConnected}" ToolTip.Tip="Open Portable SSH Terminal (New Window)">
+                          <ctrl:HugeIcon NameIcon="terminal-2" Size="14" StrokeHex="#3fb950" />
+                        </Button>
+                        <Button Classes="icon-btn" Command="{Binding DeleteRemoteEntryCommand}" IsEnabled="{Binding IsConnected}" ToolTip.Tip="Delete Remote Item (Del)">
+                          <ctrl:HugeIcon NameIcon="trash" Size="14" StrokeHex="#f85149" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+
+                  <Border Grid.Row="1" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="8,6">
+                    <Grid ColumnDefinitions="*,125" ColumnSpacing="6">
+                      <TextBox Grid.Column="0" x:Name="RemotePathBox" Text="{Binding RemotePath}" IsEnabled="{Binding IsConnected}" KeyDown="OnRemotePathKeyDown" PlaceholderText="/" />
+                      <TextBox Grid.Column="1" Text="{Binding RemoteSearchQuery}" IsEnabled="{Binding IsConnected}" PlaceholderText="Filter..." />
+                    </Grid>
+                  </Border>
+
+                  <!-- Header Kolom Remote (Klik untuk Sort) -->
+                  <Border Grid.Row="2" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="0,0,0,1" Padding="10,4">
+                    <Grid ColumnDefinitions="24,*,82,122,82" ColumnSpacing="6">
+                      <Button Grid.Column="1" Classes="icon-btn" HorizontalAlignment="Left" Padding="2,1" Command="{Binding SortRemoteByCommand}" CommandParameter="Name">
+                        <TextBlock Text="NAME" Classes="section-title" />
+                      </Button>
+                      <Button Grid.Column="2" Classes="icon-btn" HorizontalAlignment="Right" Padding="2,1" Command="{Binding SortRemoteByCommand}" CommandParameter="Size">
+                        <TextBlock Text="SIZE" Classes="section-title" />
+                      </Button>
+                      <Button Grid.Column="3" Classes="icon-btn" HorizontalAlignment="Left" Padding="2,1" Command="{Binding SortRemoteByCommand}" CommandParameter="Modified">
+                        <TextBlock Text="MODIFIED" Classes="section-title" />
+                      </Button>
+                      <Button Grid.Column="4" Classes="icon-btn" HorizontalAlignment="Left" Padding="2,1" Command="{Binding SortRemoteByCommand}" CommandParameter="Permissions">
+                        <TextBlock Text="PERMS" Classes="section-title" />
+                      </Button>
+                    </Grid>
+                  </Border>
+
+                  <Grid Grid.Row="3">
+                    <!-- Daftar File Remote (Multi-Select + Drag Source & Drop Target dari Local atau Windows Explorer) -->
+                    <ListBox x:Name="RemoteListBox"
+                             SelectionMode="Multiple"
+                             ItemsSource="{Binding RemoteEntries}"
+                             SelectedItem="{Binding SelectedRemoteEntry}"
+                             SelectedItems="{Binding SelectedRemoteEntries}"
+                             IsVisible="{Binding IsConnected}"
+                             DragDrop.AllowDrop="True"
+                             DoubleTapped="OnRemoteDoubleTapped"
+                             KeyDown="OnRemoteListKeyDown">
+                      <ListBox.ContextMenu>
+                        <ContextMenu>
+                          <MenuItem Header="Download Selected to Local" Command="{Binding DownloadSelectedCommand}" />
+                          <MenuItem Header="Quick Edit (Ctrl+S Auto-Upload)" Command="{Binding EditRemoteFileCommand}" />
+                          <Separator />
+                          <MenuItem Header="New Remote Folder..." Command="{Binding CreateRemoteFolderCommand}" />
+                          <MenuItem Header="New Remote File..." Command="{Binding CreateRemoteFileCommand}" />
+                          <MenuItem Header="Rename..." Command="{Binding RenameRemoteEntryCommand}" />
+                          <MenuItem Header="Permissions (CHMOD)..." Command="{Binding ChmodRemoteEntryCommand}" />
+                          <Separator />
+                          <MenuItem Header="Compress to ZIP..." Command="{Binding ZipRemoteEntriesCommand}" IsEnabled="{Binding IsSftpSession}" />
+                          <MenuItem Header="Extract ZIP..." Command="{Binding UnzipRemoteEntryCommand}" IsEnabled="{Binding IsSftpSession}" />
+                          <Separator />
+                          <MenuItem Header="Copy Path" Click="OnCopyRemotePathClick" />
+                          <MenuItem Header="Properties" Command="{Binding ShowRemotePropertiesCommand}" />
+                          <Separator />
+                          <MenuItem Header="Delete..." Command="{Binding DeleteRemoteEntryCommand}" />
+                          <Separator />
+                          <MenuItem Header="Refresh" Command="{Binding RefreshRemoteCommand}" />
+                        </ContextMenu>
+                      </ListBox.ContextMenu>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="models:FileEntry">
+                          <Grid ColumnDefinitions="24,*,82,122,82" ColumnSpacing="6">
+                            <ctrl:HugeIcon Grid.Column="0" NameIcon="{Binding IconName}" Size="15" StrokeHex="{Binding IconColor}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                              <Border IsVisible="{Binding HasCompareBadge}"
+                                      Background="{Binding CompareBadgeBg, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                      CornerRadius="3"
+                                      Padding="5,2"
+                                      VerticalAlignment="Center">
+                                <TextBlock Text="{Binding CompareBadgeText}" FontSize="9" FontWeight="Bold"
+                                           Foreground="{Binding CompareBadgeColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                           VerticalAlignment="Center" HorizontalAlignment="Center" />
+                              </Border>
+                            </StackPanel>
+                            <TextBlock Grid.Column="2" Text="{Binding SizeDisplay}" Classes="muted" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{Binding ModifiedDisplay}" Classes="dim" FontSize="11" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="{Binding Permissions}" Classes="dim" FontSize="11" VerticalAlignment="Center" />
+                          </Grid>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel IsVisible="{Binding !IsConnected}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10">
+                      <ctrl:HugeIcon NameIcon="plug-connected" Size="40" StrokeHex="#30363d" HorizontalAlignment="Center" />
+                      <TextBlock Text="No Active Remote Session" FontSize="14" FontWeight="SemiBold" Classes="muted" HorizontalAlignment="Center" />
+                      <TextBlock Text="Use Quick Connect above, pick a profile in Site Manager, or press Ctrl+K." FontSize="11.5" Classes="dim" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+
+                  <Border Grid.Row="4" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,1,0,0" Padding="10,4">
+                    <TextBlock Text="{Binding RemotePath}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" />
+                  </Border>
+                </Grid>
+              </Border>
+            </Grid>
+          </Grid>
+        </Grid>
+
+        <!-- PANEL BAWAH: TRANSFER QUEUE & ACTIVITY LOG -->
+        <Border Grid.Row="5"
+                Height="225"
+                IsVisible="{Binding ShowBottomPanel}"
+                Background="{StaticResource GhBgPanel}"
+                BorderBrush="{StaticResource GhBorderPrimary}"
+                BorderThickness="0,1,0,0">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="8,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <TabControl Grid.Column="0" SelectedIndex="{Binding BottomTabIndex, Mode=TwoWay}" Padding="0">
+                  <TabItem Header="Transfer Queue" />
+                  <TabItem Header="Activity Log" />
+                </TabControl>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="6"
+                              IsVisible="{Binding IsTransfersTabSelected}">
+                    <Button Classes="danger" Content="Cancel All" Padding="8,3" FontSize="11"
+                            IsVisible="{Binding IsTransferring}"
+                            Command="{Binding CancelAllTransfersCommand}" />
+                    <Button Content="Clear Done" Padding="8,3" FontSize="11"
+                            Command="{Binding ClearCompletedTransfersCommand}" />
+                  </StackPanel>
+                  <Button Content="Clear Log" Padding="8,3" FontSize="11"
+                          IsVisible="{Binding IsLogsTabSelected}"
+                          Command="{Binding ClearLogsCommand}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+
+            <!-- Tab 0: Parallel Transfer Queue dengan ETA, Cancel & Retry -->
+            <Grid Grid.Row="1" IsVisible="{Binding IsTransfersTabSelected}" Background="{StaticResource GhBgPrimary}">
+              <ListBox ItemsSource="{Binding TransferQueue}"
+                       Background="{StaticResource GhBgPrimary}">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="models:TransferItem">
+                    <Grid ColumnDefinitions="22,42,210,140,128,84,56,*,Auto" ColumnSpacing="10">
+                      <ctrl:HugeIcon Grid.Column="0" NameIcon="{Binding DirectionIcon}" Size="14" StrokeHex="{Binding DirectionColor}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{Binding DirectionLabel}" FontSize="11" FontWeight="Bold"
+                                 Foreground="{Binding DirectionColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                 VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <ProgressBar Grid.Column="3" Minimum="0" Maximum="100" Value="{Binding ProgressPercent}"
+                                   MinWidth="0" HorizontalAlignment="Stretch" VerticalAlignment="Center" ClipToBounds="True" />
+                      <TextBlock Grid.Column="4" Text="{Binding SizeSummary}" Classes="muted" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="5" Text="{Binding SpeedDisplay}" Foreground="{StaticResource GhAccentBlue}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="6" Text="{Binding EtaDisplay}" Classes="dim" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="7" Text="{Binding Message}" FontSize="11" TextTrimming="CharacterEllipsis"
+                                 Foreground="{Binding StatusColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                                 VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <Button Classes="icon-btn" MinWidth="22" MinHeight="22" Padding="2" IsVisible="{Binding CanCancel}" Tag="{Binding}" Click="OnCancelTransferJobClick" ToolTip.Tip="Cancel Transfer">
+                          <ctrl:HugeIcon NameIcon="x" Size="12" StrokeHex="#f85149" />
+                        </Button>
+                        <Button Classes="icon-btn" MinWidth="22" MinHeight="22" Padding="2" IsVisible="{Binding CanRetry}" Tag="{Binding}" Click="OnRetryTransferJobClick" ToolTip.Tip="Retry Transfer">
+                          <ctrl:HugeIcon NameIcon="rotate-clockwise" Size="12" StrokeHex="#58a6ff" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock IsVisible="{Binding IsTransferQueueEmpty}"
+                         Text="No queued or recent transfers. Drag files between Local and Remote panes or drop files from Windows Explorer."
+                         Classes="dim"
+                         FontSize="11.5"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </Grid>
+
+            <!-- Tab 1: Activity Log -->
+            <ListBox Grid.Row="1"
+                     IsVisible="{Binding IsLogsTabSelected}"
+                     ItemsSource="{Binding Logs}"
+                     Background="{StaticResource GhBgDeep}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="models:LogEntry">
+                  <Grid ColumnDefinitions="68,48,*" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0" Text="{Binding TimeText}" Classes="dim" FontSize="11.5" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding LevelTag}" FontSize="11" FontWeight="Bold"
+                               Foreground="{Binding LevelColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Message}" FontSize="11.5" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Border>
+
+        <!-- STATUS BAR -->
+        <Border Grid.Row="6" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="0,1,0,0" Padding="12,4">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" Classes="muted" FontSize="11.5" TextTrimming="CharacterEllipsis" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+              <Button Classes="icon-btn" MinHeight="18" Padding="4,0" Command="{Binding ToggleBottomPanelCommand}" ToolTip.Tip="Toggle Bottom Drawer (Ctrl+J)">
+                <TextBlock Text="Drawer (Ctrl+J)" Classes="dim" FontSize="10.5" />
+              </Button>
+              <TextBlock Text="WinFTP Portable • Aozora Kenzu / AKZ Team" Classes="dim" FontSize="11" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+
+      <!-- OVERLAY: IN-APP TOAST NOTIFICATIONS (POJOK KANAN BAWAH) -->
+      <ItemsControl ItemsSource="{Binding Toasts}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,14,34"
+                    Width="350">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="8" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:ToastNotification">
+            <Border Background="{StaticResource GhBgPanel}"
+                    BorderBrush="{Binding AccentColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12,9">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <ctrl:HugeIcon Grid.Column="0" NameIcon="{Binding IconName}" Size="16" StrokeHex="{Binding AccentColor}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                             Foreground="{Binding AccentColor, Converter={x:Static ctrl:HexToBrushConverter.Instance}}" />
+                  <TextBlock Text="{Binding Message}" Classes="muted" FontSize="11.5" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="icon-btn" Tag="{Binding}" Click="OnDismissToastClick" VerticalAlignment="Top" ToolTip.Tip="Dismiss">
+                  <ctrl:HugeIcon NameIcon="x" Size="13" StrokeHex="#8b949e" />
+                </Button>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- BACKDROP REDUP SAAT MODAL CUSTOM TERBUKA -->
+      <Border IsVisible="{Binding IsModalOpen}" Background="#88010409" IsHitTestVisible="False" />
+    </Grid>
+  </Border>
+</Window>

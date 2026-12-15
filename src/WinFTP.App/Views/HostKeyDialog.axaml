@@ -1,0 +1,53 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.HostKeyDialog"
+        Width="490"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowDecorations="None"
+        WindowStartupLocation="CenterOwner"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        Title="Verify SSH/SFTP Host Key">
+  <Border x:Name="OuterBorder" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="6">
+    <StackPanel>
+      <Border x:Name="HeaderBorder" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="14,9" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <ctrl:HugeIcon Grid.Column="0" x:Name="HeaderIcon" NameIcon="shield-lock" Size="16" StrokeHex="#58a6ff" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" x:Name="HeaderTitle" Text="Verify SFTP / SSH Server Host Key" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="win-close" Width="26" Height="24" Click="OnRejectClick" ToolTip.Tip="Reject">
+            <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#8b949e" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <StackPanel Margin="18,14,18,18" Spacing="12">
+        <TextBlock x:Name="DescriptionText" Classes="muted" TextWrapping="Wrap" />
+
+        <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="5" Padding="12">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="95,*">
+              <TextBlock Grid.Column="0" Text="Algorithm" Classes="dim" />
+              <TextBlock Grid.Column="1" x:Name="AlgorithmText" />
+            </Grid>
+            <Grid ColumnDefinitions="95,*">
+              <TextBlock Grid.Column="0" Text="Fingerprint" Classes="dim" />
+              <TextBlock Grid.Column="1" x:Name="FingerprintText" TextWrapping="Wrap" Foreground="{StaticResource GhAccentBlue}" />
+            </Grid>
+            <Grid x:Name="OldFingerprintRow" ColumnDefinitions="95,*" IsVisible="False">
+              <TextBlock Grid.Column="0" Text="Previous" Classes="dim" />
+              <TextBlock Grid.Column="1" x:Name="OldFingerprintText" TextWrapping="Wrap" Foreground="{StaticResource GhAccentRed}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <CheckBox x:Name="RememberCheck" IsChecked="True" Content="Trust and save host key fingerprint to data/known_hosts.json" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+          <Button Content="Reject &amp; Cancel" Click="OnRejectClick" />
+          <Button x:Name="TrustButton" Classes="primary" Content="Trust &amp; Connect" IsDefault="True" Click="OnTrustClick" />
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

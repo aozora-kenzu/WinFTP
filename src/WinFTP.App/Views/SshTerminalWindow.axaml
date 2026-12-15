@@ -1,0 +1,103 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="using:WinFTP.Controls"
+        x:Class="WinFTP.Views.SshTerminalWindow"
+        Title="WinFTP SSH Terminal"
+        Icon="avares://WinFTP/Assets/favicon.ico"
+        WindowDecorations="BorderOnly"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaTitleBarHeightHint="-1"
+        Width="960"
+        Height="600"
+        MinWidth="640"
+        MinHeight="400"
+        WindowStartupLocation="CenterScreen">
+
+  <Border x:Name="RootBorder" Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1">
+    <Grid RowDefinitions="Auto,Auto,*">
+
+      <!-- BAR 1: CUSTOM FRAMELESS TITLEBAR (GITHUB DARK + ZED.DEV) -->
+      <Border Grid.Row="0"
+              Background="{StaticResource GhBgPanel}"
+              BorderBrush="{StaticResource GhBorderPrimary}"
+              BorderThickness="0,0,0,1"
+              Padding="10,5,6,5"
+              PointerPressed="OnTitleBarPointerPressed"
+              DoubleTapped="OnTitleBarDoubleTapped">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <ctrl:HugeIcon NameIcon="terminal-2" Size="16" StrokeHex="#3fb950" VerticalAlignment="Center" />
+            <TextBlock Text="WinFTP Terminal" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+            <Border Background="{StaticResource GhBgDeep}" BorderBrush="{StaticResource GhBorderPrimary}" BorderThickness="1" CornerRadius="4" Padding="7,2" VerticalAlignment="Center">
+              <TextBlock x:Name="EndpointText" Text="ssh@host:22" FontSize="11" Foreground="{StaticResource GhAccentBlue}" VerticalAlignment="Center" />
+            </Border>
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border x:Name="StatusDot" Width="8" Height="8" CornerRadius="4" Background="{StaticResource GhAccentOrange}" VerticalAlignment="Center" />
+            <TextBlock x:Name="StatusLabel" Text="CONNECTING..." FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource GhAccentOrange}" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+            <Button Classes="win-ctrl" Click="OnMinimizeClick" ToolTip.Tip="Minimize">
+              <ctrl:HugeIcon NameIcon="minus" Size="14" StrokeHex="#8b949e" />
+            </Button>
+            <Button Classes="win-ctrl" Click="OnMaximizeRestoreClick" ToolTip.Tip="Maximize / Restore">
+              <ctrl:HugeIcon x:Name="MaxRestoreIcon" NameIcon="square" Size="13" StrokeHex="#8b949e" />
+            </Button>
+            <Button Classes="win-close" Click="OnCloseClick" ToolTip.Tip="Close Terminal Window">
+              <ctrl:HugeIcon NameIcon="x" Size="14" StrokeHex="#e6edf3" />
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- BAR 2: TOOLBAR AKSI TERMINAL -->
+      <Border Grid.Row="1" Background="{StaticResource GhBgPanel}" BorderBrush="{StaticResource GhBorderMuted}" BorderThickness="0,0,0,1" Padding="10,5">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" x:Name="SubtitleText" Text="Direct interactive SSH shell (type directly, Ctrl+V paste, Right-Click menu)" Classes="dim" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+            <Button x:Name="ReconnectButton" Classes="success" Content="Reconnect" Padding="8,3" FontSize="11" IsVisible="False" Click="OnReconnectClick" />
+            <Button x:Name="SyncCwdButton" Content="Sync CWD" Padding="8,3" FontSize="11" Click="OnSyncCwdClick" ToolTip.Tip="Run cd to match active SFTP remote folder" />
+            <Button x:Name="InterruptButton" Content="Ctrl+C" Padding="8,3" FontSize="11" Click="OnInterruptClick" ToolTip.Tip="Send SIGINT interrupt" />
+            <Button Content="Paste" Padding="8,3" FontSize="11" Click="OnPasteClick" ToolTip.Tip="Paste clipboard into terminal (Ctrl+V)" />
+            <Button Content="Copy" Padding="8,3" FontSize="11" Click="OnCopyClick" ToolTip.Tip="Copy selected text (Ctrl+Shift+C)" />
+            <Button Content="Clear" Padding="8,3" FontSize="11" Click="OnClearClick" ToolTip.Tip="Clear terminal screen (Ctrl+L)" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- AREA TERMINAL INTERAKTIF LANGSUNG (TANPA TEXTBOX INPUT TERPISAH) -->
+      <TextBox Grid.Row="2"
+               x:Name="OutputBox"
+               IsReadOnly="True"
+               AcceptsReturn="False"
+               AcceptsTab="False"
+               TextWrapping="Wrap"
+               Background="{StaticResource GhBgDeep}"
+               Foreground="{StaticResource GhTextPrimary}"
+               CaretBrush="{StaticResource GhAccentGreen}"
+               BorderThickness="0"
+               CornerRadius="0"
+               Padding="12,10"
+               FontSize="12.5"
+               VerticalContentAlignment="Top"
+               ScrollViewer.VerticalScrollBarVisibility="Auto">
+        <TextBox.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Copy Selection (Ctrl+Shift+C)" Click="OnCopyClick" />
+            <MenuItem Header="Paste (Ctrl+V)" Click="OnPasteClick" />
+            <MenuItem Header="Select All" Click="OnSelectAllClick" />
+            <Separator />
+            <MenuItem Header="Send Interrupt (Ctrl+C)" Click="OnInterruptClick" />
+            <MenuItem x:Name="SyncCwdMenuItem" Header="Sync Remote Directory (cd)" Click="OnSyncCwdClick" />
+            <MenuItem Header="Clear Screen (Ctrl+L)" Click="OnClearClick" />
+            <Separator />
+            <MenuItem Header="Reconnect Shell" Click="OnReconnectClick" />
+          </ContextMenu>
+        </TextBox.ContextMenu>
+      </TextBox>
+
+    </Grid>
+  </Border>
+</Window>
